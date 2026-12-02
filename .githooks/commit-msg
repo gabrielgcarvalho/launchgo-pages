@@ -1,0 +1,38 @@
+#!/usr/bin/env sh
+# Validates commit messages against Conventional Commits.
+# Install with: make install-hooks
+
+set -e
+
+msg_file=$1
+first_line=$(grep -v '^#' "$msg_file" | awk 'NF {print; exit}')
+
+# Allow git-generated commits (merges, reverts, fixup/squash).
+case "$first_line" in
+    "Merge "*|"Revert "*|"fixup!"*|"squash!"*) exit 0 ;;
+esac
+
+pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9][a-z0-9-]*\))?!?: .+'
+
+if ! printf '%s\n' "$first_line" | grep -Eq "$pattern"; then
+    cat >&2 <<EOF
+commit message does not follow Conventional Commits.
+
+Got:
+  $first_line
+
+Expected:
+  <type>(<optional scope>)!?: <description>
+
+Types:
+  feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert
+
+Examples:
+  feat(api): add health endpoint
+  fix: handle nil context in worker
+  refactor!: drop MinIO support
+
+Bypass with --no-verify (not recommended).
+EOF
+    exit 1
+fi

@@ -1,0 +1,21 @@
+# build output
+/bin/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# test / profiling
+coverage.out
+*.prof
+*.test
+
+# frontend (chega na Phase 5)
+/web/node_modules/
+/web/dist/
+
+# editor / OS
+.DS_Store
+*.swp
+.idea/

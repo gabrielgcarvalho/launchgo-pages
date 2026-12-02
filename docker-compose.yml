@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: launchgo
+      POSTGRES_PASSWORD: launchgo
+      POSTGRES_DB: launchgo
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U launchgo -d launchgo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  versitygw:
+    image: versity/versitygw:latest
+    environment:
+      ROOT_ACCESS_KEY: launchgo
+      ROOT_SECRET_KEY: launchgo-dev-secret
+    command:
+      - --port=:9000
+      - --iam-dir=/iam
+      - posix
+      - --versioning-dir=/versions
+      - /data
+    ports:
+      - "9000:9000"
+    volumes:
+      - versity-data:/data
+      - versity-iam:/iam
+      - versity-versions:/versions
+
+  createbuckets:
+    image: amazon/aws-cli:latest
+    depends_on:
+      - versitygw
+    environment:
+      AWS_ACCESS_KEY_ID: launchgo
+      AWS_SECRET_ACCESS_KEY: launchgo-dev-secret
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        for i in $$(seq 1 30); do
+          aws --endpoint-url http://versitygw:9000 s3 ls >/dev/null 2>&1 && break
+          sleep 1
+        done
+        aws --endpoint-url http://versitygw:9000 s3 mb s3://launchgo-dev 2>/dev/null || true
+        echo "bucket ready: launchgo-dev"
+
+volumes:
+  postgres-data:
+  versity-data:
+  versity-iam:
+  versity-versions:

@@ -28,6 +28,8 @@ func main() {
 		err = runWorker(ctx, args)
 	case "serve":
 		err = runServe(ctx, args)
+	case "deploy":
+		err = runDeploy(ctx, args)
 	case "-h", "--help", "help":
 		usage(os.Stdout)
 		return
@@ -53,6 +55,7 @@ Commands:
   api      HTTP API (auth, projects, webhooks, dashboard)
   worker   Deploy job runner
   serve    Serve user sites
+  deploy   Upload a local folder as a deployment (dev tool)
 
 Run "launchgo <command> -h" for command flags.
 `)

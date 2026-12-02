@@ -68,7 +68,3 @@ func runAPI(ctx context.Context, args []string) error {
 func runWorker(ctx context.Context, args []string) error {
 	return fmt.Errorf("not implemented yet")
 }
-
-func runServe(ctx context.Context, args []string) error {
-	return fmt.Errorf("not implemented yet")
-}

@@ -148,7 +148,7 @@ Host → deployment and manifest lookups are cached in memory and invalidated wh
  
 - [x] **Phase 0 — Skeleton:** repository layout, `docker-compose` (Postgres + VersityGW), Makefile, sqlc, CI
 - [x] **Phase 1 — Storage and local deploy:** `BlobStore` interface, deploy a local folder from the CLI, manifests
-- [ ] **Phase 2 — Serving:** host-based routing, cached manifests, `ETag` / `304`, custom `404.html`
+- [x] **Phase 2 — Serving:** host-based routing, cached manifests, `ETag` / `304`, custom `404.html`
 - [ ] **Phase 3 — GitHub login:** GitHub App OAuth, sessions, auth middleware
 - [ ] **Phase 4 — Projects, webhooks, and the queue:** push-to-deploy end to end
 - [ ] **Phase 5 — Visible deploys:** deployment list, live logs (SSE), promote and rollback, previews

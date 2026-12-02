@@ -16,18 +16,18 @@ func TestRun(t *testing.T) {
 	mustWrite(t, filepath.Join(dir, "a", "b.css"), "body{}")
 
 	bs := blobs.NewMemStore()
-	mw := manifest.NewMemWriter()
+	ms := manifest.NewMemStore()
 
-	id, err := Run(context.Background(), Config{Dir: dir, Blobs: bs, Manifests: mw})
+	id, err := Run(context.Background(), Config{Dir: dir, Blobs: bs, Manifests: ms})
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
 	if id == "" {
 		t.Fatal("empty deploy id")
 	}
-	m := mw.Get(id)
-	if m == nil {
-		t.Fatal("manifest not written")
+	m, err := ms.Read(context.Background(), id)
+	if err != nil {
+		t.Fatalf("Read: %v", err)
 	}
 	if len(m.Entries) != 2 {
 		t.Errorf("entries = %d, want 2", len(m.Entries))
@@ -46,17 +46,20 @@ func TestRun_SkipsExistingBlobs(t *testing.T) {
 	mustWrite(t, filepath.Join(dir, "b.txt"), "shared") // same bytes → same hash
 
 	bs := blobs.NewMemStore()
-	mw := manifest.NewMemWriter()
+	ms := manifest.NewMemStore()
 
-	if _, err := Run(context.Background(), Config{Dir: dir, Blobs: bs, Manifests: mw}); err != nil {
+	if _, err := Run(context.Background(), Config{Dir: dir, Blobs: bs, Manifests: ms}); err != nil {
 		t.Fatalf("Run: %v", err)
 	}
 	// Second deployment of identical content should re-use the blob.
-	id2, err := Run(context.Background(), Config{Dir: dir, Blobs: bs, Manifests: mw})
+	id2, err := Run(context.Background(), Config{Dir: dir, Blobs: bs, Manifests: ms})
 	if err != nil {
 		t.Fatalf("Run (2): %v", err)
 	}
-	m := mw.Get(id2)
+	m, err := ms.Read(context.Background(), id2)
+	if err != nil {
+		t.Fatalf("Read: %v", err)
+	}
 	if len(m.Entries) != 2 {
 		t.Errorf("entries = %d, want 2", len(m.Entries))
 	}

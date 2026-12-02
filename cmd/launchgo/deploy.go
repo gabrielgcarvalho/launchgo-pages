@@ -43,7 +43,7 @@ func runDeploy(ctx context.Context, args []string) error {
 	id, err := deploy.Run(ctx, deploy.Config{
 		Dir:       *dir,
 		Blobs:     blobs.NewS3Store(client, *bucket),
-		Manifests: manifest.NewS3Writer(client, *bucket),
+		Manifests: manifest.NewS3Store(client, *bucket),
 	})
 	if err != nil {
 		return err

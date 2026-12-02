@@ -19,7 +19,7 @@ import (
 type Config struct {
 	Dir       string
 	Blobs     blobs.Store
-	Manifests manifest.Writer
+	Manifests manifest.Store
 	Logger    *slog.Logger
 }
 

@@ -42,7 +42,7 @@ help:
 	@echo "  sqlc             regenerate Go code from sql/queries/*.sql"
 	@echo "  migrate-up       apply all pending migrations"
 	@echo "  migrate-down     revert the last migration"
-	@echo "  migrate-create NAME=<name>  create a new timestamped migration pair"
+	@echo "  migrate-create NAME=<name>  create a new sequential migration pair"
 	@echo ""
 	@echo "Dev setup:"
 	@echo "  install-hooks    point git at .githooks/ (commit-msg + pre-commit)"

@@ -12,7 +12,6 @@ type User struct {
 	ID           pgtype.UUID        `json:"id"`
 	GithubUserID int64              `json:"github_user_id"`
 	GithubLogin  string             `json:"github_login"`
-	Email        pgtype.Text        `json:"email"`
 	CreatedAt    pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
 }

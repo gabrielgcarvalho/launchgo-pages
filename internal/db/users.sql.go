@@ -7,30 +7,26 @@ package db
 
 import (
 	"context"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createUser = `-- name: CreateUser :one
-INSERT INTO users (github_user_id, github_login, email)
-VALUES ($1, $2, $3)
-RETURNING id, github_user_id, github_login, email, created_at, updated_at
+INSERT INTO users (github_user_id, github_login)
+VALUES ($1, $2)
+RETURNING id, github_user_id, github_login, created_at, updated_at
 `
 
 type CreateUserParams struct {
-	GithubUserID int64       `json:"github_user_id"`
-	GithubLogin  string      `json:"github_login"`
-	Email        pgtype.Text `json:"email"`
+	GithubUserID int64  `json:"github_user_id"`
+	GithubLogin  string `json:"github_login"`
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
-	row := q.db.QueryRow(ctx, createUser, arg.GithubUserID, arg.GithubLogin, arg.Email)
+	row := q.db.QueryRow(ctx, createUser, arg.GithubUserID, arg.GithubLogin)
 	var i User
 	err := row.Scan(
 		&i.ID,
 		&i.GithubUserID,
 		&i.GithubLogin,
-		&i.Email,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -38,7 +34,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 }
 
 const getUserByGitHubID = `-- name: GetUserByGitHubID :one
-SELECT id, github_user_id, github_login, email, created_at, updated_at FROM users
+SELECT id, github_user_id, github_login, created_at, updated_at FROM users
 WHERE github_user_id = $1
 `
 
@@ -49,7 +45,6 @@ func (q *Queries) GetUserByGitHubID(ctx context.Context, githubUserID int64) (Us
 		&i.ID,
 		&i.GithubUserID,
 		&i.GithubLogin,
-		&i.Email,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
